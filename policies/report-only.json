@@ -1,0 +1,13 @@
+{
+  "displayName": "Pilot - MFA for Azure management",
+  "state": "enabledForReportingButNotEnforced",
+  "conditions": {
+    "users": {
+      "includeGroups": ["REPLACE-PILOT-GROUP-ID"],
+      "excludeUsers": ["REPLACE-EMERGENCY-USER-ID"]
+    },
+    "applications": {"includeApplications": ["797f4846-ba00-4fd7-ba43-dac1f8f63013"]},
+    "clientAppTypes": ["all"]
+  },
+  "grantControls": {"operator": "OR", "builtInControls": ["mfa"]}
+}

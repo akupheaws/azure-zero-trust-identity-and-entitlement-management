@@ -1,0 +1,8 @@
+// Requires Entra audit log ingestion
+AuditLogs
+| where TimeGenerated > ago(7d)
+| where Category =~ "RoleManagement"
+| where ActivityDisplayName contains "activation" or ActivityDisplayName contains "eligible"
+| extend Actor = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName))
+| project TimeGenerated, Actor, ActivityDisplayName, Result, TargetResources, CorrelationId
+| order by TimeGenerated desc

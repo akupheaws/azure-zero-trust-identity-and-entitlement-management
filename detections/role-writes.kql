@@ -1,0 +1,10 @@
+// AzureActivity in a workspace receiving the subscription Activity Log
+AzureActivity
+| where TimeGenerated > ago(24h)
+| where OperationNameValue in~ ("Microsoft.Authorization/roleAssignments/write",
+    "Microsoft.Authorization/roleAssignments/delete",
+    "Microsoft.Authorization/roleEligibilityScheduleRequests/write",
+    "Microsoft.Authorization/roleAssignmentScheduleRequests/write")
+| where ActivityStatusValue in~ ("Success", "Succeeded")
+| project TimeGenerated, Caller, OperationNameValue, SubscriptionId, ResourceGroup, CorrelationId
+| order by TimeGenerated desc

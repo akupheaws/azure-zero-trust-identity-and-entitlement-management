@@ -1,0 +1,19 @@
+{
+  "as_of": "2026-04-01T12:00:00Z",
+  "gaps": ["Synthetic tenant. Role usage and deny assignments are outside this review."],
+  "principals": {
+    "ops": {"name":"Platform engineers","type":"Group","members":["oncall","sam"]},
+    "oncall": {"name":"On-call","type":"Group","members":["alex"]},
+    "alex": {"name":"Alex Morgan","type":"User","enabled":true},
+    "sam": {"name":"Sam Dean","type":"User","enabled":false},
+    "jo": {"name":"Jo Lee","type":"User","enabled":true},
+    "app": {"name":"Inventory sync","type":"ServicePrincipal","passwords":[{"id":"key-1","expires":"2026-04-09T12:00:00Z"}]}
+  },
+  "grants": [
+    {"id":"A1","principal":"ops","role":"Owner","scope":"/subscriptions/demo","state":"active"},
+    {"id":"A2","principal":"alex","role":"Reader","scope":"/subscriptions/demo/resourceGroups/orders","state":"active"},
+    {"id":"A3","principal":"jo","role":"Contributor","scope":"/subscriptions/demo/resourceGroups/pilot","state":"eligible","end":"2026-04-20T12:00:00Z"},
+    {"id":"A4","principal":"app","role":"Inventory Publisher","custom":true,"scope":"/subscriptions/demo/resourceGroups/warehouse","state":"active"},
+    {"id":"A5","principal":"jo","role":"Contributor","scope":"/subscriptions/demo/resourceGroups/pilot","state":"active","end":"2026-04-01T11:59:59Z"}
+  ]
+}

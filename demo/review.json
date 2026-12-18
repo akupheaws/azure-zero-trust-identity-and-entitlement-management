@@ -1,0 +1,108 @@
+{
+  "as_of": "2026-04-01T12:00:00Z",
+  "gaps": [
+    "Synthetic tenant. Role usage and deny assignments are outside this review."
+  ],
+  "credentials": [
+    {
+      "principal": "app",
+      "name": "Inventory sync",
+      "expires": "2026-04-09T12:00:00+00:00",
+      "key_id": "key-1",
+      "status": "expires within 30 days"
+    }
+  ],
+  "rows": [
+    {
+      "id": "A1",
+      "principal": "ops",
+      "role": "Owner",
+      "scope": "/subscriptions/demo",
+      "state": "active",
+      "path": [
+        "ops",
+        "oncall",
+        "alex"
+      ],
+      "subject": "alex",
+      "priority": "P1",
+      "display": "Platform engineers \u2192 On-call \u2192 Alex Morgan",
+      "reasons": [
+        "No verified end time",
+        "Via group",
+        "Broad scope"
+      ]
+    },
+    {
+      "id": "A1",
+      "principal": "ops",
+      "role": "Owner",
+      "scope": "/subscriptions/demo",
+      "state": "active",
+      "path": [
+        "ops",
+        "sam"
+      ],
+      "subject": "sam",
+      "priority": "P1",
+      "display": "Platform engineers \u2192 Sam Dean",
+      "reasons": [
+        "No verified end time",
+        "Disabled identity",
+        "Via group",
+        "Broad scope"
+      ]
+    },
+    {
+      "id": "A4",
+      "principal": "app",
+      "role": "Inventory Publisher",
+      "custom": true,
+      "scope": "/subscriptions/demo/resourceGroups/warehouse",
+      "state": "active",
+      "path": [
+        "app"
+      ],
+      "subject": "app",
+      "priority": "P2",
+      "display": "Inventory sync",
+      "reasons": [
+        "No verified end time",
+        "Inspect custom permissions"
+      ]
+    },
+    {
+      "id": "A3",
+      "principal": "jo",
+      "role": "Contributor",
+      "scope": "/subscriptions/demo/resourceGroups/pilot",
+      "state": "eligible",
+      "end": "2026-04-20T12:00:00Z",
+      "path": [
+        "jo"
+      ],
+      "subject": "jo",
+      "priority": "P2",
+      "display": "Jo Lee",
+      "reasons": [
+        "Eligible only"
+      ]
+    },
+    {
+      "id": "A2",
+      "principal": "alex",
+      "role": "Reader",
+      "scope": "/subscriptions/demo/resourceGroups/orders",
+      "state": "active",
+      "path": [
+        "alex"
+      ],
+      "subject": "alex",
+      "priority": "P3",
+      "display": "Alex Morgan",
+      "reasons": [
+        "No verified end time"
+      ]
+    }
+  ]
+}
