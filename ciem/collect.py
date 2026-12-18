@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener, Request
 from uuid import UUID
 
-from .review import save
+from .review import instant, save
 
 ARM = "https://management.azure.com"
 GRAPH = "https://graph.microsoft.com"
@@ -95,6 +95,40 @@ def principal(api, key, kind, subjects, gaps):
                              for p in info.get("passwordCredentials", []) if p.get("endDateTime")]
 
 
+def assignment_windows(records, observed, gaps):
+    """Only current and unambiguous schedule evidence can supply a grant end."""
+    windows = {}
+    for record in records:
+        p = record["properties"]
+        origin = p.get("originRoleAssignmentId")
+        if not origin:
+            continue
+        if p.get("startDateTime") and instant(p["startDateTime"]) > observed:
+            continue
+        if p.get("endDateTime") and instant(p["endDateTime"]) <= observed:
+            continue
+        key = origin.lower()
+        if key in windows:
+            gaps.append("Multiple current schedules for " + key)
+            windows[key] = None
+        else:
+            windows[key] = record
+    return windows
+
+
+def attach_window(grant, record, gaps):
+    if not record:
+        return
+    p = record["properties"]
+    if (p["principalId"].lower() != grant["principal"]
+            or p["scope"].lower() != grant["scope"].lower()
+            or p["roleDefinitionId"].split("/")[-1].lower() != grant["role_id"]):
+        gaps.append("Schedule mismatch for " + grant["id"])
+        return
+    grant.update(schedule_id=record["id"], start=p.get("startDateTime"),
+                 end=p.get("endDateTime"))
+
+
 def collect(api):
     scope = "/subscriptions/" + api.subscription
     prefix = ARM + scope + "/providers/Microsoft.Authorization/"
@@ -104,6 +138,9 @@ def collect(api):
     grants, subjects = [], {}
     gaps = ["One subscription. Ancestor grants, deny assignments and actual usage require separate review.",
             "Graph v1.0 group membership may omit service principals. App registration secrets are excluded."]
+    observed = datetime.now(timezone.utc)
+    windows = assignment_windows(
+        api.pages(prefix+"roleAssignmentScheduleInstances?api-version=2020-10-01"), observed, gaps)
     for state, records in [
         ("active", (r for r in objects if r["type"].lower().endswith("/roleassignments"))),
         ("eligible", api.pages(prefix+"roleEligibilityScheduleInstances?api-version=2020-10-01"))
@@ -123,7 +160,9 @@ def collect(api):
                                role=role.get("roleName", role_id), role_id=role_id,
                                custom=role.get("type") != "BuiltInRole", condition=p.get("condition"),
                                start=p.get("startDateTime"), end=p.get("endDateTime")))
-    return dict(as_of=datetime.now(timezone.utc).isoformat(), grants=grants, principals=subjects, gaps=gaps)
+            if state == "active":
+                attach_window(grants[-1], windows.get(record["id"].lower()), gaps)
+    return dict(as_of=observed.isoformat(), grants=grants, principals=subjects, gaps=gaps)
 
 
 if __name__ == "__main__":

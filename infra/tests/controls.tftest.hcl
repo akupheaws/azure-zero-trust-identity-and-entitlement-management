@@ -43,3 +43,32 @@ run "require_explicit_trust" {
   variables { enable_collector = true }
   expect_failures = [var.github_repo]
 }
+run "audit_requirements" {
+  command = plan
+  variables { enable_pim = true }
+  assert {
+    condition = (
+      azurerm_role_management_policy.pilot[0].activation_rules[0].require_ticket_info &&
+      azurerm_role_management_policy.pilot[0].activation_rules[0].require_justification &&
+      azurerm_role_management_policy.pilot[0].eligible_assignment_rules[0].expiration_required &&
+      azurerm_role_management_policy.pilot[0].eligible_assignment_rules[0].expire_after == "P90D"
+    )
+    error_message = "Require an audit trail and a cap on eligibility."
+  }
+}
+run "separate_collection_scope" {
+  command = plan
+  variables {
+    enable_collector = true
+    enable_pim       = true
+    github_repo      = "example/private-review"
+  }
+  assert {
+    condition = (
+      azurerm_user_assigned_identity.reader[0].resource_group_name != azurerm_resource_group.pilot.name &&
+      azurerm_federated_identity_credential.github[0].issuer == "https://token.actions.githubusercontent.com" &&
+      one(azurerm_federated_identity_credential.github[0].audience) == "api://AzureADTokenExchange"
+    )
+    error_message = "Keep the collector outside the pilot and restrict federation to GitHub token exchange."
+  }
+}

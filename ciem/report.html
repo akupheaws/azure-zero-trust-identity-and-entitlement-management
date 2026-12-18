@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Azure | Assignment impact</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff4f9;color:#102b46;font:15px/1.5 system-ui}
+main,header{padding:24px 5%;max-width:1500px;margin:auto}
+nav{background:#102b46;color:white;border-bottom:5px solid #11b3ac}
+header,form{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header b{letter-spacing:2px;font-size:13px;color:#87eae4}
+h1{font-size:clamp(26px,4vw,38px);margin:4px 0 0;letter-spacing:-1px}
+h2{font-size:19px;margin:0}
+section,aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+section div,article,aside div{background:white;border-radius:10px;padding:18px;border:1px solid #d6e2ed}
+section div{font-weight:600;color:#45617b}
+strong{display:block;font-size:33px;color:#085ca4}
+section div:nth-child(3) strong,section div:nth-child(4) strong{color:#ad4012}
+article{margin:18px 0}
+label{font-weight:600;min-width:0;max-width:100%}
+select{display:block;width:100%;font:inherit;cursor:pointer;border-radius:5px;border:1px solid #92a9ba;background:white;color:#102b46;padding:9px;margin-top:5px}
+label:first-child{width:min(400px,100%)}
+output{display:block;background:#e1f5f2;color:#005953;border-left:4px solid #008478;padding:12px;margin:18px 0}
+table{width:100%;table-layout:fixed;text-align:left;border-collapse:collapse}
+th,td{padding:14px 10px;border-bottom:1px solid #dbe4ec;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f6fb;font-size:14px}th:first-child{width:10%}th:nth-child(2){width:34%}
+small,details,footer{display:block;color:#47627d;margin-top:5px}
+summary{cursor:pointer;color:#075fa6;font-weight:600}
+dt{font-weight:600}dd{margin:0 0 6px}
+td span{padding:4px 9px;border-radius:6px;font-weight:700}
+.P1{color:#96300b;background:#ffe5d8}.P2{color:#715000;background:#fff0c4}.P3{color:#055f5c;background:#daf4ef}
+ul{padding-left:18px;margin-bottom:0;overflow-wrap:anywhere}footer{margin:20px 0}
+@media(max-width:760px){
+thead{display:none}tr:not([hidden]),td{display:block}tr{padding:12px 0;border-top:1px solid #ccd9e4}
+td{border:none;padding:6px 0}section,aside{grid-template-columns:1fr 1fr}section div{padding:10px}
+aside{grid-template-columns:1fr}label,form{width:100%}}
+</style>
+<nav><header><div><b>AZURE &nbsp; / &nbsp; IDENTITY GOVERNANCE</b><h1>Assignment impact</h1></div>
+<div>Snapshot &nbsp; $timestamp<br>Full inventory counts · read-only</div></header></nav>
+<main><section>$cards</section>
+<article>
+<form>
+<label>Preview removal of one assignment<select id="grant"><option value="">Original inventory</option>$options</select></label>
+<label>Show paths<select id="state"><option value="">All states</option><option value="active">Active only</option><option value="eligible">Eligible only</option></select></label>
+</form>
+<output aria-live="polite" id="impact">Select an assignment to see the other paths held by affected subjects. No Azure changes are made.</output>
+<table><thead><tr><th>Priority</th><th>Access path</th><th>Role and scope</th><th>Review evidence</th></tr></thead>
+<tbody>$rows</tbody></table>
+<noscript>The full inventory is shown. Local JavaScript enables previews and filtering.</noscript>
+</article>
+<aside><div><h2>Credential alerts</h2><ul>$alerts</ul></div><div><h2>Coverage notes</h2><ul>$gaps</ul></div></aside>
+<footer>Dieudonne Akuphe · A path describes a grant. Verify effective permissions before changing access.</footer>
+</main>
+<script type="text/javascript">
+const rows = Array.from(document.querySelectorAll('tbody tr'));
+const grant = document.getElementById('grant');
+const state = document.getElementById('state');
+function update() {
+  const removed = rows.filter(r => r.dataset.id === grant.value);
+  const subjects = new Set(removed.map(r => r.dataset.subject));
+  let visible = 0;
+  for (const row of rows) {
+    const d = row.dataset;
+    row.hidden = (grant.value !== '' && (d.id === grant.value || !subjects.has(d.subject))) ||
+                 (state.value !== '' && state.value !== d.state);
+    if (!row.hidden) visible++;
+  }
+  const count = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's');
+  const impact = grant.value ?
+    'Preview only · ' + count(removed.length, 'path') + ' excluded across ' +
+    count(subjects.size, 'affected subject') + '. Other paths for those subjects in this view — ' + visible + '.' :
+    'Showing ' + count(visible, 'path') + '. Select a grant to preview its removal. No Azure changes are made.';
+  document.getElementById('impact').textContent = impact;
+}
+grant.onchange = state.onchange = update;
+update();
+</script>
+</html>

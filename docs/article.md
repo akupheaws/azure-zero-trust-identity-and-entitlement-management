@@ -12,7 +12,7 @@ That is the problem I wanted my cloud infrastructure entitlement management proj
 
 ![Azure Zero Trust identity and entitlement management architecture](../architecture/azure-identity.png)
 
-*Architecture by Dieudonne Akuphe. The top row covers tenant identity controls. The middle shows the subscription and the external GitHub workflow. The bottom traces the evidence into a private review.*
+*Architecture by Dieudonne Akuphe. The first row follows a privileged access request. The second traces how GitHub authenticates. The third shows how the collector produces the review.*
 
 ## Start with the assignment ID
 
@@ -37,6 +37,10 @@ A1  Owner on the subscription
 
 Sam’s account was disabled. I kept the path visible because the group membership was still present. That gives an offboarding reviewer something specific to check without claiming Sam could sign in.
 
+![One shared assignment and the paths that survive each decision](../architecture/assignment-impact.png)
+
+*The blue arrows trace the Owner assignment through two groups. The green arrow follows the direct Reader grant.*
+
 Now the remediation decision changes. Deleting A1 would affect everyone relying on Platform engineers. I would first ask the group owner which operations require elevation, check for other affected members and test a narrower replacement with an independent approver.
 
 ## Keep two clocks for privileged access
@@ -57,7 +61,9 @@ Contributor is still a powerful role. The pilot limits its scope and duration. A
 
 ## Collect evidence without giving the reviewer write access
 
-The Python collector uses Azure Resource Graph for assignments and role definitions, the Azure Resource Manager API for eligibility schedules, and Microsoft Graph for directory relationships and service principal metadata.
+The Python collector uses Azure Resource Graph for assignments and role definitions, the Azure Resource Manager API for activation and eligibility schedules, and Microsoft Graph for directory relationships and service principal metadata.
+
+The key to matching a schedule was the origin assignment ID. Two grants with the same role name could have different scopes or expiry dates. I checked the principal, role ID and scope before attaching a current schedule. If two current schedules pointed to one assignment, I flagged the conflict and left the end time unverified.
 
 Subscription Reader does not grant directory access. I kept Microsoft Graph consent separate so a directory administrator can evaluate the permissions independently. The optional GitHub Actions workflow uses federated authentication and a managed identity in a separate security resource group. An operator with Contributor on the pilot group therefore gains no rights over that identity through the pilot assignment.
 
@@ -76,11 +82,13 @@ python -m unittest discover -s tests -v
 
 Open **out/index.html** and select active access. Look for Alex’s two paths, then switch to eligible access to find Jo. The JSON report preserves the IDs needed to tie the findings back to the source.
 
+The dashboard lets you repeat the removal experiment without editing JSON. Keep **All states** selected and preview removing **A2 · Reader**. The table focuses on Alex and shows the surviving Owner grant. Now preview removing **A1 · Owner**. The preview counts two affected subjects. Only Alex’s Reader grant remains in that view. The cards above the table preserve the original totals for comparison.
+
 The run produced **four active paths and one eligible path**. The two highest-priority rows traced back to A1. A separate alert identified a service principal password expiring in eight days. That finding belongs with the application owner, who can verify dependencies and rotate the credential safely.
 
 ## What the evidence supports
 
-I validated the logic with 16 Python tests and five Terraform mock plans. Those checks cover cases including nested membership, expired activation, incomplete responses and an invalid approver configuration. I used synthetic identities and mocked cloud responses. A live deployment would require independent verification of directory consent, policy enforcement and audit events.
+I validated the logic with 25 Python tests and seven Terraform mock plans. Those checks cover cases including nested membership, expired activation, incomplete responses and an invalid approver configuration. I used synthetic identities and mocked cloud responses. A live deployment would require independent verification of directory consent, policy enforcement and audit events.
 
 There are limits even with live data. Azure Resource Graph may lag a recent change. A missing end time does not prove a grant is permanent. Deny assignments, conditions and inherited rights above the subscription can change an authorization decision. I surface those limitations alongside the evidence.
 

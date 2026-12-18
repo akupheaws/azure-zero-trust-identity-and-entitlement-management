@@ -1,5 +1,7 @@
 # Operator runbook
 
+[System architecture and evidence rules](architecture.md) · [Synthetic example](../demo/review.json)
+
 ## Run a scoped review
 
 1. Obtain approval for one Azure public cloud subscription and its directory. Record tenant, subscription, reviewer, evidence retention and ticket. Use an isolated, encrypted workspace. Never commit live snapshots, Terraform state, reports or tokens.
@@ -16,6 +18,26 @@ python -m ciem.collect "$SUBSCRIPTION_ID"
 4. Check the exit status, as_of timestamp and gaps in out/review.json. Compare one known direct assignment, nested membership and eligibility with Azure IAM and Entra. Stop on missing pages, permission failures or unexplained differences. Resource Graph can lag recent changes. Repeat after propagation. Large directories may encounter throttling or token expiry. The implementation has no automatic retry or checkpoint.
 5. Group rows by assignment ID. Validate inherited rights above the subscription, deny assignments, role conditions, custom Actions and DataActions, and any PIM activation expiry independently. Graph v1.0 may omit service principals from group membership. This inventory excludes app registration secrets, directory roles and usage history. Disabled accounts can retain assignments. A credential expiry alert alone says nothing about current use.
 6. Record owner, purpose, affected subjects, decision, approver, expiry and rollback in the ticket. For a shared grant, test a scoped replacement first. Have a separately authorized administrator make the approved change and repeat the review. Compare assignment IDs and paths, check unrelated users and attach redacted evidence. Escalate unexpected access loss and restore the approved previous configuration if required.
+
+## Validate a proposed removal
+
+Open the HTML locally. Set **All states** and choose the assignment ID in the preview. The table keeps other paths ending at the affected object IDs. An empty table means only that no other path in the snapshot passed those filters. Check the original JSON for conditions, disabled accounts, duplicate names and collection gaps.
+
+| Ticket field | Example from the synthetic case |
+|---|---|
+| Evidence | A1, subscription Owner, two paths, two subjects |
+| Proposed action | Hold removal pending group owner review |
+| Reason | A2 removal leaves Owner. A1 removal also affects Sam. |
+| Validation | Confirm all required tasks using scoped access, verify offboarding and test emergency recovery |
+| Rollback owner | Authorized RBAC administrator with recorded previous role, principal, scope and conditions |
+
+### Troubleshooting
+
+- **Graph 403** — Confirm the tenant, delegated or application context and consent. Do not grant subscription Owner to fix directory access.
+- **ARM 403** — Check role assignment, role definition, assignment schedule instance and eligibility schedule instance read rights at subscription scope.
+- **Schedule mismatch** — Compare the origin assignment ID, principal, role and scope in ARM. Repeat the read after propagation. Keep the end time unverified until reconciled.
+- **No artifact** — Confirm a private repository, main branch, environment approval, matching OIDC subject and successful collection. Reports expire after one day.
+- **Duplicate IDs or repeated pages** — Stop and investigate source pagination or merged snapshots. Never silently drop duplicate records.
 
 ## Isolated PIM pilot
 

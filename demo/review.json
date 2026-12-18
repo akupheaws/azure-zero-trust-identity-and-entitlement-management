@@ -1,5 +1,32 @@
 {
   "as_of": "2026-04-01T12:00:00Z",
+  "assignments": {
+    "A1": {
+      "paths": 2,
+      "subjects": [
+        "alex",
+        "sam"
+      ]
+    },
+    "A2": {
+      "paths": 1,
+      "subjects": [
+        "alex"
+      ]
+    },
+    "A3": {
+      "paths": 1,
+      "subjects": [
+        "jo"
+      ]
+    },
+    "A4": {
+      "paths": 1,
+      "subjects": [
+        "app"
+      ]
+    }
+  },
   "gaps": [
     "Synthetic tenant. Role usage and deny assignments are outside this review."
   ],

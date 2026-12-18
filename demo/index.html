@@ -1,43 +1,105 @@
-<!doctype html><html lang="en"><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1"><title>Azure access review</title>
-    <style>body{max-width:1140px;margin:4% auto;padding:0 4%;background:#f4f7fc;color:#133154;font:16px/1.5 system-ui}
-    header,b{color:#065cac}header{font-weight:bold;letter-spacing:2px}h1{font-size:36px;margin:10px 0}
-    section{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:24px 0}
-    div,article{background:white;border-radius:10px;padding:18px;overflow:auto}
-    div{border-top:4px solid #087baf}div:nth-child(3){border-color:#cf6026}strong{display:block;font-size:32px}
-    table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:12px;border-bottom:1px solid #dde6f0}
-    small,details{display:block;color:#476387;max-width:320px;overflow-wrap:anywhere}summary,select{cursor:pointer}
-    select{font:inherit;padding:6px}li{overflow-wrap:anywhere}</style>
-    <header>MICROSOFT AZURE / IDENTITY GOVERNANCE</header><h1>Who has access?</h1>
-    Snapshot 2026-04-01T12:00:00Z · Counts represent access paths, not unique people.
-    <section><div>Active paths<strong>4</strong></div><div>Eligible paths<strong>1</strong></div><div>P1 reviews<strong>2</strong></div><div>Credential alerts<strong>1</strong></div></section><article><label>Show <select onchange="for(const r of document.querySelectorAll('tbody tr'))r.hidden=this.value!='all'&amp;&amp;this.value!=r.dataset.state">
-    <option value="all">All paths</option><option value="active">Active only</option>
-    <option value="eligible">Eligible only</option></select></label>
-    <table><thead><tr><th>Review</th><th>Access path</th><th>Role and scope</th><th>Reason</th></tr></thead>
-    <tbody><tr data-state="active"><td><b>P1</b></td>
-        <td>Platform engineers → On-call → Alex Morgan<small>active</small></td>
-        <td>Owner<small>/subscriptions/demo</small></td>
-        <td>No verified end time · Via group · Broad scope
-        <details><summary>Evidence</summary>Grant A1<br>Subject alex
-        <br>End Unknown<br>Condition None recorded</details></td></tr><tr data-state="active"><td><b>P1</b></td>
-        <td>Platform engineers → Sam Dean<small>active</small></td>
-        <td>Owner<small>/subscriptions/demo</small></td>
-        <td>No verified end time · Disabled identity · Via group · Broad scope
-        <details><summary>Evidence</summary>Grant A1<br>Subject sam
-        <br>End Unknown<br>Condition None recorded</details></td></tr><tr data-state="active"><td><b>P2</b></td>
-        <td>Inventory sync<small>active</small></td>
-        <td>Inventory Publisher<small>/subscriptions/demo/resourceGroups/warehouse</small></td>
-        <td>No verified end time · Inspect custom permissions
-        <details><summary>Evidence</summary>Grant A4<br>Subject app
-        <br>End Unknown<br>Condition None recorded</details></td></tr><tr data-state="eligible"><td><b>P2</b></td>
-        <td>Jo Lee<small>eligible</small></td>
-        <td>Contributor<small>/subscriptions/demo/resourceGroups/pilot</small></td>
-        <td>Eligible only
-        <details><summary>Evidence</summary>Grant A3<br>Subject jo
-        <br>End 2026-04-20T12:00:00Z<br>Condition None recorded</details></td></tr><tr data-state="active"><td><b>P3</b></td>
-        <td>Alex Morgan<small>active</small></td>
-        <td>Reader<small>/subscriptions/demo/resourceGroups/orders</small></td>
-        <td>No verified end time
-        <details><summary>Evidence</summary>Grant A2<br>Subject alex
-        <br>End Unknown<br>Condition None recorded</details></td></tr></tbody></table></article><h2>Credential alerts</h2><ul><li>Inventory sync · expires within 30 days · 2026-04-09T12:00:00+00:00</li></ul>
-    <h2>Coverage notes</h2><ul><li>Synthetic tenant. Role usage and deny assignments are outside this review.</li></ul><footer>Dieudonne Akuphe · Review before changing access</footer></html>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Azure | Assignment impact</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff4f9;color:#102b46;font:15px/1.5 system-ui}
+main,header{padding:24px 5%;max-width:1500px;margin:auto}
+nav{background:#102b46;color:white;border-bottom:5px solid #11b3ac}
+header,form{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header b{letter-spacing:2px;font-size:13px;color:#87eae4}
+h1{font-size:clamp(26px,4vw,38px);margin:4px 0 0;letter-spacing:-1px}
+h2{font-size:19px;margin:0}
+section,aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+section div,article,aside div{background:white;border-radius:10px;padding:18px;border:1px solid #d6e2ed}
+section div{font-weight:600;color:#45617b}
+strong{display:block;font-size:33px;color:#085ca4}
+section div:nth-child(3) strong,section div:nth-child(4) strong{color:#ad4012}
+article{margin:18px 0}
+label{font-weight:600;min-width:0;max-width:100%}
+select{display:block;width:100%;font:inherit;cursor:pointer;border-radius:5px;border:1px solid #92a9ba;background:white;color:#102b46;padding:9px;margin-top:5px}
+label:first-child{width:min(400px,100%)}
+output{display:block;background:#e1f5f2;color:#005953;border-left:4px solid #008478;padding:12px;margin:18px 0}
+table{width:100%;table-layout:fixed;text-align:left;border-collapse:collapse}
+th,td{padding:14px 10px;border-bottom:1px solid #dbe4ec;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f6fb;font-size:14px}th:first-child{width:10%}th:nth-child(2){width:34%}
+small,details,footer{display:block;color:#47627d;margin-top:5px}
+summary{cursor:pointer;color:#075fa6;font-weight:600}
+dt{font-weight:600}dd{margin:0 0 6px}
+td span{padding:4px 9px;border-radius:6px;font-weight:700}
+.P1{color:#96300b;background:#ffe5d8}.P2{color:#715000;background:#fff0c4}.P3{color:#055f5c;background:#daf4ef}
+ul{padding-left:18px;margin-bottom:0;overflow-wrap:anywhere}footer{margin:20px 0}
+@media(max-width:760px){
+thead{display:none}tr:not([hidden]),td{display:block}tr{padding:12px 0;border-top:1px solid #ccd9e4}
+td{border:none;padding:6px 0}section,aside{grid-template-columns:1fr 1fr}section div{padding:10px}
+aside{grid-template-columns:1fr}label,form{width:100%}}
+</style>
+<nav><header><div><b>AZURE &nbsp; / &nbsp; IDENTITY GOVERNANCE</b><h1>Assignment impact</h1></div>
+<div>Snapshot &nbsp; 2026-04-01T12:00:00Z<br>Full inventory counts · read-only</div></header></nav>
+<main><section><div>Active paths<strong>4</strong></div><div>Eligible paths<strong>1</strong></div><div>P1 paths<strong>2</strong></div><div>P1 assignments<strong>1</strong></div><div>Credential alerts<strong>1</strong></div></section>
+<article>
+<form>
+<label>Preview removal of one assignment<select id="grant"><option value="">Original inventory</option><option value="A1">A1 · Owner</option><option value="A2">A2 · Reader</option><option value="A3">A3 · Contributor</option><option value="A4">A4 · Inventory Publisher</option></select></label>
+<label>Show paths<select id="state"><option value="">All states</option><option value="active">Active only</option><option value="eligible">Eligible only</option></select></label>
+</form>
+<output aria-live="polite" id="impact">Select an assignment to see the other paths held by affected subjects. No Azure changes are made.</output>
+<table><thead><tr><th>Priority</th><th>Access path</th><th>Role and scope</th><th>Review evidence</th></tr></thead>
+<tbody><tr data-id="A1" data-state="active" data-subject="alex">
+    <td><span class="P1">P1</span></td>
+    <td><b>Platform engineers → On-call → Alex Morgan</b><small>active · A1</small></td>
+    <td>Owner<small>/subscriptions/demo</small></td>
+    <td>No verified end time · Via group · Broad scope
+    <details><summary>Evidence</summary><dl><dt>Assignment</dt><dd>A1</dd><dt>Subject</dt><dd>alex</dd><dt>Schedule</dt><dd>Unlinked</dd><dt>Start</dt><dd>Unknown</dd><dt>End</dt><dd>Unknown</dd><dt>Condition</dt><dd>None recorded</dd></dl></details></td></tr><tr data-id="A1" data-state="active" data-subject="sam">
+    <td><span class="P1">P1</span></td>
+    <td><b>Platform engineers → Sam Dean</b><small>active · A1</small></td>
+    <td>Owner<small>/subscriptions/demo</small></td>
+    <td>No verified end time · Disabled identity · Via group · Broad scope
+    <details><summary>Evidence</summary><dl><dt>Assignment</dt><dd>A1</dd><dt>Subject</dt><dd>sam</dd><dt>Schedule</dt><dd>Unlinked</dd><dt>Start</dt><dd>Unknown</dd><dt>End</dt><dd>Unknown</dd><dt>Condition</dt><dd>None recorded</dd></dl></details></td></tr><tr data-id="A4" data-state="active" data-subject="app">
+    <td><span class="P2">P2</span></td>
+    <td><b>Inventory sync</b><small>active · A4</small></td>
+    <td>Inventory Publisher<small>/subscriptions/demo/resourceGroups/warehouse</small></td>
+    <td>No verified end time · Inspect custom permissions
+    <details><summary>Evidence</summary><dl><dt>Assignment</dt><dd>A4</dd><dt>Subject</dt><dd>app</dd><dt>Schedule</dt><dd>Unlinked</dd><dt>Start</dt><dd>Unknown</dd><dt>End</dt><dd>Unknown</dd><dt>Condition</dt><dd>None recorded</dd></dl></details></td></tr><tr data-id="A3" data-state="eligible" data-subject="jo">
+    <td><span class="P2">P2</span></td>
+    <td><b>Jo Lee</b><small>eligible · A3</small></td>
+    <td>Contributor<small>/subscriptions/demo/resourceGroups/pilot</small></td>
+    <td>Eligible only
+    <details><summary>Evidence</summary><dl><dt>Assignment</dt><dd>A3</dd><dt>Subject</dt><dd>jo</dd><dt>Schedule</dt><dd>Unlinked</dd><dt>Start</dt><dd>Unknown</dd><dt>End</dt><dd>2026-04-20T12:00:00Z</dd><dt>Condition</dt><dd>None recorded</dd></dl></details></td></tr><tr data-id="A2" data-state="active" data-subject="alex">
+    <td><span class="P3">P3</span></td>
+    <td><b>Alex Morgan</b><small>active · A2</small></td>
+    <td>Reader<small>/subscriptions/demo/resourceGroups/orders</small></td>
+    <td>No verified end time
+    <details><summary>Evidence</summary><dl><dt>Assignment</dt><dd>A2</dd><dt>Subject</dt><dd>alex</dd><dt>Schedule</dt><dd>Unlinked</dd><dt>Start</dt><dd>Unknown</dd><dt>End</dt><dd>Unknown</dd><dt>Condition</dt><dd>None recorded</dd></dl></details></td></tr></tbody></table>
+<noscript>The full inventory is shown. Local JavaScript enables previews and filtering.</noscript>
+</article>
+<aside><div><h2>Credential alerts</h2><ul><li>Inventory sync · expires within 30 days · 2026-04-09T12:00:00+00:00 · key-1</li></ul></div><div><h2>Coverage notes</h2><ul><li>Synthetic tenant. Role usage and deny assignments are outside this review.</li></ul></div></aside>
+<footer>Dieudonne Akuphe · A path describes a grant. Verify effective permissions before changing access.</footer>
+</main>
+<script type="text/javascript">
+const rows = Array.from(document.querySelectorAll('tbody tr'));
+const grant = document.getElementById('grant');
+const state = document.getElementById('state');
+function update() {
+  const removed = rows.filter(r => r.dataset.id === grant.value);
+  const subjects = new Set(removed.map(r => r.dataset.subject));
+  let visible = 0;
+  for (const row of rows) {
+    const d = row.dataset;
+    row.hidden = (grant.value !== '' && (d.id === grant.value || !subjects.has(d.subject))) ||
+                 (state.value !== '' && state.value !== d.state);
+    if (!row.hidden) visible++;
+  }
+  const count = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's');
+  const impact = grant.value ?
+    'Preview only · ' + count(removed.length, 'path') + ' excluded across ' +
+    count(subjects.size, 'affected subject') + '. Other paths for those subjects in this view — ' + visible + '.' :
+    'Showing ' + count(visible, 'path') + '. Select a grant to preview its removal. No Azure changes are made.';
+  document.getElementById('impact').textContent = impact;
+}
+grant.onchange = state.onchange = update;
+update();
+</script>
+</html>
